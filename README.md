@@ -76,12 +76,14 @@ Length:[14]
 
 ## Fichiers
 
-- `main.h` : les includes, la structure et les prototypes
+- `main.h` : les includes et les prototypes
 - `_printf.c` : `_printf` et `call_print_func`
 - `_putchar.c` : `_putchar`, qui écrit un caractère avec `write`
 - `handlers.c` : `print_char`, `print_string` et `print_percent`
 - `print_numbers.c` : `print_int`
+- `tests/main.c` : le fichier de test
 - `man_3_printf` : la page de manuel
+- `AUTHORS` : les auteurs du projet
 
 ## Fonctionnement
 
@@ -89,12 +91,11 @@ Length:[14]
 2. Un caractère normal est affiché avec `_putchar`.
 3. Quand elle trouve un `%`, elle donne la lettre suivante à
    `call_print_func`.
-4. `call_print_func` cherche cette lettre dans un tableau. Chaque case du
-   tableau associe une lettre à sa fonction grâce à un **pointeur de
-   fonction**, par exemple `'c'` avec `print_char`.
-5. La fonction trouvée lit l'argument avec `va_arg` et l'affiche.
-6. Chaque fonction retourne le nombre de caractères affichés, et `_printf`
-   fait le total.
+4. `call_print_func` regarde la lettre et appelle la bonne fonction :
+   `print_char` pour `c`, `print_string` pour `s`, `print_percent` pour `%`,
+   `print_int` pour `d` et `i`.
+5. Chaque fonction lit son argument avec `va_arg`, l'affiche et retourne le
+   nombre de caractères affichés. `_printf` fait le total.
 
 ## Flowchart
 
@@ -109,12 +110,42 @@ flowchart TD
     E -->|non| F[Afficher le caractère]
     E -->|oui| G{Lettre suivante ?}
     G -->|fin du texte| ERR
-    G -->|c, s, %, d ou i| H[Appeler la bonne fonction]
     G -->|autre lettre| I["Afficher % et la lettre"]
+
+    subgraph T0 ["Tâche 0 : %c, %s et %%"]
+        H1["print_char : un caractère"]
+        H2["print_string : une chaîne, ou (null)"]
+        H3["print_percent : le signe %"]
+    end
+
+    subgraph T1 ["Tâche 1 : %d et %i"]
+        N1["print_int : lire le nombre"]
+        N2{"Nombre négatif ?"}
+        N3["Afficher - et rendre le nombre positif"]
+        N4["Afficher les chiffres un par un"]
+        N1 --> N2
+        N2 -->|oui| N3
+        N3 --> N4
+        N2 -->|non| N4
+    end
+
+    G -->|c| H1
+    G -->|s| H2
+    G -->|"%"| H3
+    G -->|d ou i| N1
+
     F --> J[Ajouter au compteur]
-    H --> J
+    H1 --> J
+    H2 --> J
+    H3 --> J
+    N4 --> J
     I --> J
     J --> D
+
+    classDef t0 fill:#1f3a5f,stroke:#79c0ff,color:#ffffff
+    classDef t1 fill:#3b2a14,stroke:#ffa657,color:#ffffff
+    class H1,H2,H3 t0
+    class N1,N2,N3,N4 t1
 ```
 
 ## Page de manuel
@@ -145,4 +176,6 @@ valgrind --leak-check=full ./test
 ## Auteurs
 
 - Zakir Asadov
-- Hugo
+- Hugo Dalenq
+
+Voir aussi le fichier `AUTHORS`.
